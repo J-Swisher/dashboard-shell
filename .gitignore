@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+out/
+dist/
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Electron builder
+dist-electron/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Env files (never commit secrets)
+.env
+.env.local
+.env.*.local
