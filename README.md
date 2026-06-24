@@ -19,8 +19,10 @@ The design goal is `fork → register your components → connect your data → 
 - **Multi-window** — Pop any tab into its own window and drag it back
 - **Groups** — Link tabs with live shared context (broadcast a selected ticker to all charts in a group, across all windows)
 - **Data sources** — `registerDataSource()` for REST polling and WebSocket subscriptions; `useStream()` for local child processes
-- **Persistent layout** — Workspace arrangement auto-saved to localStorage; reset from Settings
-- **Dark + light theme** — Synced across all windows; all tokens are CSS custom properties you can override
+- **Menu bar** — File/Edit/View/Help ship present-but-blank; add items (with submenus, separators, and keyboard accelerators) from `App.tsx`
+- **Dark + light theme** — Synced across all windows at runtime; all tokens are CSS custom properties you can override
+- **Fresh every launch** — The framework persists nothing to disk: no saved layout, theme, or panel sizes. Every launch starts from your `defaultTabs`
+- **Dev support** — Typed extension APIs, in-app dev-mode warnings, a `__dev` registry inspector tab, and a `npm run new:component` scaffolder
 - **TypeScript throughout** — No `any` in framework code; full types for every public API
 - **Keyboard shortcuts** — Ctrl+W close tab, Ctrl+T new tab, Ctrl+B toggle side panel
 
@@ -45,12 +47,18 @@ Click **Use this template** on GitHub (or fork it). Clone the result and run `np
 
 ### 2. Register your first component
 
-Create a file for your component. Calling `registerTab()` at module level registers it in the global tab catalog:
+Scaffold one in a second:
+
+```bash
+npm run new:component MyChart
+```
+
+…or write it by hand. Calling `registerTab()` at module level registers it in the global tab catalog:
 
 ```tsx
-// src/renderer/src/my-chart.tsx
-import { registerTab } from './workspace'
-import type { TabComponentProps } from './types'
+// src/renderer/src/components/MyChart.tsx
+import { registerTab } from '../workspace'
+import type { TabComponentProps } from '../types'
 
 function MyChart({ tabId, groupId, componentState }: TabComponentProps) {
   return <div>My Chart — tabId: {tabId}</div>
@@ -63,7 +71,7 @@ Import it in `App.tsx` to trigger registration:
 
 ```tsx
 // src/renderer/src/App.tsx
-import './my-chart'
+import './components/MyChart'
 ```
 
 Then open it from anywhere with `openTab('my-chart')`, or add it to `defaultTabs` in `App.tsx` so it opens on startup.
@@ -131,22 +139,43 @@ function LogViewer({ tabId }: TabComponentProps) {
 
 ### 5. Configure the shell
 
-`src/renderer/src/App.tsx` is the only framework file you configure. Wire up your panels, header, footer, and default tabs:
+`src/renderer/src/App.tsx` is the only framework file you configure. Wire up your panels, menus, header, footer, and default tabs.
+
+**Side panels** — each entry needs a developer-supplied `icon` (any React node), a `label`, and optional `content` (omit content for a plain "home" button):
 
 ```tsx
 // src/renderer/src/App.tsx
+import { DashboardLayout, WindowControls, MenuBar, type PanelDef, type MenuDef } from './shell'
 import { GroupsPanel, SettingsPanel } from './examples'  // or your own
 import MyPanel from './my-panel'
 
 const panels: PanelDef[] = [
   { id: 'my-panel',  icon: <MyIcon />,      label: 'My Panel',  content: <MyPanel /> },
-  { id: 'groups',    icon: <IconGroups />,  label: 'Groups',    content: <GroupsPanel /> },
-  { id: 'settings',  icon: <IconSettings />, label: 'Settings', content: <SettingsPanel /> },
+  { id: 'groups',    icon: <GroupsIcon />,  label: 'Groups',    content: <GroupsPanel /> },
+  { id: 'settings',  icon: <GearIcon />,    label: 'Settings',  content: <SettingsPanel /> },
+]
+```
+
+**Menu bar** — File/Edit/View/Help ship blank. Add `items` (with `accelerator`, nested `items` for submenus, or `separator: true`):
+
+```tsx
+const menus: MenuDef[] = [
+  { id: 'file', label: 'File', items: [
+    { id: 'new', label: 'New Tab', accelerator: 'Ctrl+T', action: () => openTab('my-chart') },
+    { id: 'sep', separator: true },
+    { id: 'close', label: 'Close Tab', accelerator: 'Ctrl+W', action: closeActiveTab },
+  ]},
+  { id: 'edit', label: 'Edit', items: [] },
+  { id: 'view', label: 'View', items: [] },
+  { id: 'help', label: 'Help', items: [] },
 ]
 
 const headerContent = (
   <>
-    <div className="header-left"><span className="header-title">My Dashboard</span></div>
+    <div className="header-left">
+      <span className="header-title">My Dashboard</span>
+      <MenuBar menus={menus} />
+    </div>
     <div className="header-right"><WindowControls /></div>
   </>
 )
@@ -181,20 +210,22 @@ function MyChart({ tabId, groupId }: TabComponentProps) {
 
 ### 7. Remove the examples
 
-Once you have your own content, delete `src/renderer/src/examples.tsx` and remove its import from `App.tsx`. The file is the only thing that ships demo content — the framework itself is empty.
+Once you have your own content, delete the `src/renderer/src/examples/` folder, remove its import (and the icon/panel imports) from `App.tsx`, and drop `import './styles/examples.css'` from `main.tsx`. That folder is the only thing that ships demo content — the framework itself is empty.
 
 ### 8. Retheme
 
-All visual tokens are CSS custom properties in `src/renderer/src/globals.css`. Override them on `:root[data-theme="dark"]` and `:root[data-theme="light"]`:
+All visual tokens are CSS custom properties in `src/renderer/src/styles/tokens.css`. Override them on `:root[data-theme="dark"]` and `:root[data-theme="light"]`:
 
 ```css
 :root[data-theme="dark"] {
   --shell-accent: #f97316;       /* your brand color */
-  --shell-bg-primary: #0f0f0f;   /* app background */
+  --shell-bg: #0f0f0f;           /* app background */
   --shell-bg-secondary: #1a1a1a;
   /* ... */
 }
 ```
+
+> The DockView host carries a `dockview-theme-dark|light` class so every `--dv-*` variable resolves; your `:root[data-theme]` overrides then customize the palette. Keep that class (set in `workspace/Workspace.tsx`) — removing it is what caused the old dark-mode "blue background".
 
 ---
 
@@ -291,17 +322,31 @@ interface TabComponentProps {
 
 ## Architecture
 
-The renderer is **8 flat files** — no subfolders, intentionally. This makes the codebase immediately navigable for fork authors.
+The renderer is organized into **feature folders** so you can find and extend the right piece by concern. Each folder has an `index.ts` barrel — import from the folder (`./shell`, `./workspace`, …), not deep paths.
 
-| File | Role | What a fork does |
+```
+src/renderer/src/
+  App.tsx            ← THE file a fork configures (panels, menus, header/footer, default tabs)
+  types.ts           ← shared public types
+  styles/            ← tokens.css (theme) · base · shell · workspace · examples.css
+  shell/             ← chrome + layout: providers, layout, header (+ menu), footer, nav
+  workspace/         ← tiling/tabs/pop-out engine + tab registry  (core)
+  groups/            ← cross-window shared live context (Zustand + IPC)  (core)
+  datasources/       ← registerDataSource, useDataSource, useStream  (core)
+  dev/               ← dev-only registry inspector + warning toasts
+  examples/          ← demo tabs, panels, and icons — DELETE in a fork
+```
+
+| Area | Role | What a fork does |
 |---|---|---|
-| `App.tsx` | Shell configuration — panels, layout, default tabs | **Edit this** |
-| `examples.tsx` | Demo tabs and side panels | **Delete and replace** |
-| `globals.css` | All styling, theme tokens | **Retheme freely** |
-| `shell.tsx` | Theme, window chrome, layout components | Read-only |
-| `workspace.tsx` | Tab registry, DockView host, keyboard shortcuts | Read-only |
-| `datasources.tsx` | Data source registry, `useDataSource`, `useStream` | Read-only |
-| `groups.tsx` | Cross-window shared state (Zustand + IPC) | Read-only |
+| `App.tsx` | Shell configuration — panels, menus, layout, default tabs | **Edit this** |
+| `examples/` | Demo tabs, side panels, and nav icons | **Delete and replace** |
+| `styles/` | All styling; theme tokens in `tokens.css` | **Retheme freely** |
+| `shell/` | Theme, window chrome, menu bar, layout | Read-only |
+| `workspace/` | Tab registry, DockView host, shortcuts, drag-to-popout | Read-only |
+| `datasources/` | Data source registry, `useDataSource`, `useStream` | Read-only |
+| `groups/` | Cross-window shared state (Zustand + IPC) | Read-only |
+| `dev/` | Registry inspector + dev warnings (dev builds only) | Read-only |
 | `types.ts` | TypeScript interfaces | Extend as needed |
 
 Electron-side:
@@ -316,16 +361,18 @@ Electron-side:
 - Data sources register at module load via `registerDataSource()`
 - `App.tsx` imports these modules (triggering registration) and configures the shell
 - The main process is the authority for group state and active streams; windows hydrate from it on load and sync changes via IPC
+- Nothing is persisted to disk — every launch starts fresh from `defaultTabs`
 
 ---
 
 ## Scripts
 
 ```bash
-npm run dev          # Electron dev server with HMR
-npm run build        # Production build
-npm run preview      # Preview production build
-npm run typecheck    # TypeScript check (main + renderer)
+npm run dev               # Electron dev server with HMR
+npm run build             # Production build
+npm run preview           # Preview production build
+npm run typecheck         # TypeScript check (main + renderer)
+npm run new:component Foo # Scaffold a new registered-tab component
 ```
 
 ---

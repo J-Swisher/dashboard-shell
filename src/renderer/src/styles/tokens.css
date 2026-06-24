@@ -1,0 +1,127 @@
+/* ─── Theme tokens ─────────────────────────────────────────────────────────────
+ *
+ * Everything themeable lives here as CSS custom properties. Edit these to
+ * reskin the whole shell. `--shell-*` are framework tokens; `--dv-*` override
+ * DockView's own variables. `--shell-on-accent` is the text/icon color that
+ * sits on top of an accent-filled surface (button labels, hovered menu items).
+ *
+ * Two palettes: neutral dark gray, and a high-contrast light. Pick per
+ * [data-theme]; the bare :root mirrors dark to avoid a flash before hydrate.
+ *
+ * NOTE: the DockView host (workspace/Workspace.tsx) ALSO carries a
+ * `dockview-theme-dark|light` class so every `--dv-*` variable has a defined
+ * value. These :root[data-theme] overrides win on specificity (0,1,1) over the
+ * theme class (0,1,0) — so they customize DockView's palette to match the shell
+ * while guaranteeing no variable falls through to a DockView default (e.g.
+ * dodgerblue). Do not remove the theme class; that was the dark-mode "blue
+ * background" bug.
+ */
+
+:root,
+:root[data-theme="dark"] {
+  --shell-bg:              #1b1b1b;
+  --shell-bg-secondary:    #212121;
+  --shell-bg-tertiary:     #2a2a2a;
+  --shell-border:          #303030;
+  --shell-border-strong:   #3d3d3d;
+  --shell-text:            #ececec;
+  --shell-text-muted:      #8c8c8c;
+  --shell-text-faint:      #3a3a3a;
+  --shell-accent:          #d4d4d4;
+  --shell-on-accent:       #1b1b1b;
+  --shell-accent-dim:      rgba(212,212,212,0.10);
+  --shell-overlay-bg:      rgba(28,28,28,0.96);
+
+  --shell-header-bg:       #151515;
+  --shell-header-border:   #262626;
+  --shell-header-height:   36px;
+  --shell-header-height-compact: 30px;
+
+  --shell-footer-bg:       #151515;
+  --shell-footer-text:     #5a5a5a;
+  --shell-footer-height:   22px;
+
+  --shell-nav-bg:          #151515;
+  --shell-nav-border:      #262626;
+  --shell-nav-icon:        #5a5a5a;
+  --shell-nav-icon-hover:  #a8a8a8;
+  --shell-nav-icon-active: #ececec;
+  --shell-nav-accent:      #d4d4d4;
+  --shell-nav-width:       46px;
+
+  --shell-panel-bg:        #181818;
+  --shell-panel-border:    #2a2a2a;
+  --shell-panel-title:     #5a5a5a;
+
+  /* DockView */
+  --dv-group-view-background-color:                     #1b1b1b;
+  --dv-tabs-and-actions-container-background-color:     #151515;
+  --dv-activegroup-visiblepanel-tab-background-color:   #1b1b1b;
+  --dv-activegroup-hiddenpanel-tab-background-color:    #151515;
+  --dv-inactivegroup-visiblepanel-tab-background-color: #191919;
+  --dv-inactivegroup-hiddenpanel-tab-background-color:  #151515;
+  --dv-activegroup-visiblepanel-tab-color:              #ececec;
+  --dv-activegroup-hiddenpanel-tab-color:               #6a6a6a;
+  --dv-inactivegroup-visiblepanel-tab-color:            #6a6a6a;
+  --dv-separator-border:                                #303030;
+  --dv-paneview-active-outline-color:                   #454545;
+  --dv-tab-divider-color:                               transparent;
+  --dv-drag-over-background-color:                      rgba(212,212,212,0.05);
+  --dv-drag-over-border-color:                          #d4d4d4;
+  --dv-icon-hover-background-color:                     rgba(255,255,255,0.05);
+  --dv-floating-box-shadow:                             0 20px 60px rgba(0,0,0,0.85);
+}
+
+:root[data-theme="light"] {
+  --shell-bg:              #ffffff;
+  --shell-bg-secondary:    #f3f3f3;
+  --shell-bg-tertiary:     #e8e8e8;
+  --shell-border:          #d4d4d4;
+  --shell-border-strong:   #b0b0b0;
+  --shell-text:            #111111;
+  --shell-text-muted:      #6a6a6a;
+  --shell-text-faint:      #cccccc;
+  --shell-accent:          #0ea5e9;
+  --shell-on-accent:       #ffffff;
+  --shell-accent-dim:      rgba(14,165,233,0.10);
+  --shell-overlay-bg:      rgba(255,255,255,0.97);
+
+  --shell-header-bg:       #ffffff;
+  --shell-header-border:   #d4d4d4;
+  --shell-header-height:   36px;
+  --shell-header-height-compact: 30px;
+
+  --shell-footer-bg:       #f0f0f0;
+  --shell-footer-text:     #808080;
+  --shell-footer-height:   22px;
+
+  --shell-nav-bg:          #e4e4e4;
+  --shell-nav-border:      #cfcfcf;
+  --shell-nav-icon:        #9a9a9a;
+  --shell-nav-icon-hover:  #3a3a3a;
+  --shell-nav-icon-active: #111111;
+  --shell-nav-accent:      #0ea5e9;
+  --shell-nav-width:       46px;
+
+  --shell-panel-bg:        #f3f3f3;
+  --shell-panel-border:    #d4d4d4;
+  --shell-panel-title:     #8a8a8a;
+
+  /* DockView — deeper tab strip + darker inactive text so tabs read clearly */
+  --dv-group-view-background-color:                     #ffffff;
+  --dv-tabs-and-actions-container-background-color:     #e4e4e4;
+  --dv-activegroup-visiblepanel-tab-background-color:   #ffffff;
+  --dv-activegroup-hiddenpanel-tab-background-color:    #d8d8d8;
+  --dv-inactivegroup-visiblepanel-tab-background-color: #d8d8d8;
+  --dv-inactivegroup-hiddenpanel-tab-background-color:  #d8d8d8;
+  --dv-activegroup-visiblepanel-tab-color:              #111111;
+  --dv-activegroup-hiddenpanel-tab-color:               #5a5a5a;
+  --dv-inactivegroup-visiblepanel-tab-color:            #5a5a5a;
+  --dv-separator-border:                                #cfcfcf;
+  --dv-paneview-active-outline-color:                   #bcbcbc;
+  --dv-tab-divider-color:                               transparent;
+  --dv-drag-over-background-color:                      rgba(14,165,233,0.06);
+  --dv-drag-over-border-color:                          #0ea5e9;
+  --dv-icon-hover-background-color:                     rgba(0,0,0,0.06);
+  --dv-floating-box-shadow:                             0 8px 32px rgba(0,0,0,0.12);
+}

@@ -1,10 +1,10 @@
 /**
  * App — the one file a fork edits to configure the shell.
  *
- * Wire up your panels, header/footer content, and default tabs here. The
- * framework internals live in three files: shell.tsx (chrome + layout),
- * workspace.tsx (tabs), groups.tsx (cross-tab state). Demo content is in
- * examples.tsx — delete it and register your own.
+ * Wire up your panels, menus, header/footer content, and default tabs here. The
+ * framework internals live in feature folders: shell/ (chrome + layout),
+ * workspace/ (tiling + tabs), groups/ (shared context), datasources/ (data).
+ * Register your own tabs and panels here.
  */
 import { useMemo } from 'react'
 import type { WindowMode } from './types'
@@ -14,15 +14,12 @@ import {
   DashboardLayout,
   WindowLayout,
   WindowControls,
-  IconWorkspace,
-  IconGroups,
-  IconComponents,
-  IconSettings,
-  type PanelDef
+  MenuBar,
+  type PanelDef,
+  type MenuDef
 } from './shell'
 import { GroupStoreProvider } from './groups'
-// Importing examples registers the demo tabs (Welcome, Group Context) at load.
-import { GroupsPanel, ComponentsPanel, SettingsPanel } from './examples'
+import { DevToasts } from './dev'
 
 function resolveWindowMode(): WindowMode {
   const params = window.dashboardApi?.getUrlParams?.() ?? {}
@@ -30,12 +27,20 @@ function resolveWindowMode(): WindowMode {
 }
 
 // ─── Side panels (nav-bar entries) ───────────────────────────────────────────────
+// Developer-supplied. Each PanelDef takes an `icon` (any React node), a `label`,
+// and optional `content` (omit for a plain nav button). Empty = no activity bar.
 
-const panels: PanelDef[] = [
-  { id: 'workspace',  icon: <IconWorkspace />,  label: 'Workspace' },
-  { id: 'groups',     icon: <IconGroups />,     label: 'Groups',     content: <GroupsPanel /> },
-  { id: 'components', icon: <IconComponents />, label: 'Components', content: <ComponentsPanel /> },
-  { id: 'settings',   icon: <IconSettings />,   label: 'Settings',   content: <SettingsPanel /> }
+const panels: PanelDef[] = []
+
+// ─── Menu bar ────────────────────────────────────────────────────────────────────
+// Ships present-but-blank. Add MenuItemDef entries to each menu's `items` array
+// (label, action, accelerator, items for submenus, separator: true for dividers).
+
+const menus: MenuDef[] = [
+  { id: 'file', label: 'File', items: [] },
+  { id: 'edit', label: 'Edit', items: [] },
+  { id: 'view', label: 'View', items: [] },
+  { id: 'help', label: 'Help', items: [] }
 ]
 
 // ─── Shared chrome slots ───────────────────────────────────────────────────────
@@ -44,6 +49,7 @@ const headerContent = (
   <>
     <div className="header-left">
       <span className="header-title">Dashboard Framework</span>
+      <MenuBar menus={menus} />
     </div>
     <div className="header-right">
       <WindowControls />
@@ -73,11 +79,12 @@ export default function App() {
               headerContent={headerContent}
               footerContent={footerContent}
               panels={panels}
-              defaultTabs={[{ tabId: 'welcome' }]}
+              defaultTabs={[]}
             />
           ) : (
             <WindowLayout headerContent={headerContent} footerContent={footerContent} />
           )}
+          <DevToasts />
         </GroupStoreProvider>
       </WindowProvider>
     </ThemeProvider>

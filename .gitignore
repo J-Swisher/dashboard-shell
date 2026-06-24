@@ -19,6 +19,9 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Claude Code (local agent config)
+.claude/
+
 # Env files (never commit secrets)
 .env
 .env.local

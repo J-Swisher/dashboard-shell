@@ -41,11 +41,15 @@ function createMainWindow(): BrowserWindow {
 
   windows.set(win.id, win)
 
+  // Capture the webContents id now — after 'closed' the window is destroyed and
+  // accessing win.webContents throws "Object has been destroyed".
+  const wcId = win.webContents.id
+
   win.once('ready-to-show', () => win.show())
   win.on('closed', () => {
     windows.delete(win.id)
     // Kill any streams owned by this window
-    const prefix = `${win.webContents.id}:`
+    const prefix = `${wcId}:`
     for (const [key, child] of streams) {
       if (key.startsWith(prefix)) { child.kill(); streams.delete(key) }
     }
@@ -78,6 +82,9 @@ function createPopoutWindow(
 
   windows.set(win.id, win)
 
+  // Capture before 'closed' destroys the window (see createMainWindow).
+  const wcId = win.webContents.id
+
   win.once('ready-to-show', () => {
     // Pull main window up first so it doesn't get buried when the new window
     // appears. Then place popout at a higher always-on-top level so it lands
@@ -92,7 +99,7 @@ function createPopoutWindow(
   })
   win.on('closed', () => {
     windows.delete(win.id)
-    const prefix = `${win.webContents.id}:`
+    const prefix = `${wcId}:`
     for (const [key, child] of streams) {
       if (key.startsWith(prefix)) { child.kill(); streams.delete(key) }
     }

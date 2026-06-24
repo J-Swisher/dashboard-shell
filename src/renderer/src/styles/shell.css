@@ -1,0 +1,659 @@
+/* ─── Shell chrome ──────────────────────────────────────────────────────────
+ * The window frame: root, header + menu bar, footer, nav (activity) bar, and
+ * the resizable side panel. Plus the shared overlay/menu visual language reused
+ * by the tab context menu (workspace.css) and the menu bar dropdowns.
+ */
+
+/* ─── Shell root ────────────────────────────────────────────────────────────── */
+
+.shell-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--shell-bg);
+  color: var(--shell-text);
+}
+
+/* ─── Header ────────────────────────────────────────────────────────────────── */
+
+.shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--shell-header-height);
+  background: var(--shell-header-bg);
+  border-bottom: 1px solid var(--shell-header-border);
+  flex-shrink: 0;
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.header-left { padding-left: 12px; gap: 8px; }
+.header-right { gap: 0; }
+
+.header-title {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--shell-text-muted);
+  letter-spacing: 0.01em;
+  user-select: none;
+  opacity: 0.6;
+}
+
+/* ─── Menu bar (File / Edit / View / Help) ──────────────────────────────────── */
+
+.shell-menubar {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.shell-menubar__button {
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+  height: 100%;
+  background: none;
+  border: none;
+  color: var(--shell-text-muted);
+  font-size: 12px;
+  font-family: inherit;
+  line-height: 1;
+  cursor: default;
+  transition: background 80ms, color 80ms;
+}
+
+.shell-menubar__button:hover,
+.shell-menubar__button--open {
+  background: rgba(128,128,128,0.12);
+  color: var(--shell-text);
+}
+
+/* Dropdown — portalled to <body>, positioned under its button. */
+.shell-menu {
+  position: fixed;
+  z-index: 9999;
+  min-width: 200px;
+  background: var(--shell-overlay-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--shell-border-strong);
+  border-radius: 6px;
+  padding: 3px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3), 0 16px 48px rgba(0,0,0,0.4);
+}
+
+.shell-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: var(--shell-text);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 80ms;
+}
+
+.shell-menu__item:hover:not(:disabled) {
+  background: var(--shell-accent);
+  color: var(--shell-on-accent);
+}
+
+.shell-menu__item:disabled {
+  color: var(--shell-text-muted);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.shell-menu__item--submenu { justify-content: space-between; }
+
+.shell-menu__label { flex: 1; }
+
+.shell-menu__accelerator {
+  margin-left: auto;
+  font-size: 11px;
+  opacity: 0.6;
+  font-family: 'Cascadia Code', 'Fira Code', monospace;
+}
+
+.shell-menu__arrow {
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.shell-menu__separator {
+  height: 1px;
+  background: var(--shell-border);
+  margin: 3px 6px;
+}
+
+.shell-menu__empty {
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--shell-text-muted);
+  opacity: 0.6;
+  font-style: italic;
+}
+
+/* ─── Window controls ─────────────────────────────────────────────────────── */
+
+.wc {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.wc__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 100%;
+  background: transparent;
+  border: none;
+  color: var(--shell-text-muted);
+  transition: background 80ms, color 80ms, opacity 80ms;
+  outline: none;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+  border-radius: 0;
+  opacity: 0.5;
+}
+
+.wc__btn:hover {
+  background: rgba(128,128,128,0.1);
+  color: var(--shell-text);
+  opacity: 1;
+}
+
+.wc__btn--close:hover {
+  background: #c42b1c;
+  color: #fff;
+  opacity: 1;
+}
+
+/* ─── Footer ─────────────────────────────────────────────────────────────── */
+
+.shell-footer {
+  display: flex;
+  align-items: center;
+  height: var(--shell-footer-height);
+  background: var(--shell-footer-bg);
+  border-top: 1px solid var(--shell-border);
+  color: var(--shell-footer-text);
+  font-size: 11px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.footer-item {
+  padding: 0 8px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  cursor: default;
+  transition: color 100ms;
+}
+
+.footer-item:hover { color: var(--shell-text-muted); }
+.footer-item--muted { opacity: 0.5; }
+
+.footer-separator {
+  width: 1px;
+  height: 10px;
+  background: var(--shell-border-strong);
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+/* ─── Body ───────────────────────────────────────────────────────────────── */
+
+.shell-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ─── Nav bar (activity bar) ─────────────────────────────────────────────── */
+
+.shell-navbar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: var(--shell-nav-width);
+  background: var(--shell-nav-bg);
+  border-right: 1px solid var(--shell-nav-border);
+  flex-shrink: 0;
+}
+
+.shell-navbar__top,
+.shell-navbar__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.nav-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--shell-nav-width);
+  height: 46px;
+  background: transparent;
+  border: none;
+  color: var(--shell-nav-icon);
+  transition: color 120ms;
+  outline: none;
+  border-radius: 0;
+}
+
+.nav-btn::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%) scaleY(0);
+  width: 2px;
+  height: 16px;
+  background: var(--shell-nav-accent);
+  transition: transform 120ms;
+  transform-origin: center;
+  border-radius: 0 1px 1px 0;
+}
+
+.nav-btn:hover { color: var(--shell-nav-icon-hover); }
+.nav-btn--active { color: var(--shell-nav-icon-active); }
+.nav-btn--active::before { transform: translateY(-50%) scaleY(1); }
+
+/* ─── Side panel ─────────────────────────────────────────────────────────── */
+
+.shell-sidepanel {
+  display: flex;
+  flex-direction: column;
+  background: var(--shell-panel-bg);
+  border-right: 1px solid var(--shell-panel-border);
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.shell-sidepanel__resize-handle {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: ew-resize;
+  z-index: 10;
+}
+
+.shell-sidepanel__resize-handle:hover,
+.shell-sidepanel__resize-handle:active {
+  background: var(--shell-accent);
+  opacity: 0.3;
+}
+
+/* Panel content slot (reusable by any side-panel content) */
+.side-panel-slot {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.side-panel-slot__title {
+  padding: 12px 14px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--shell-panel-title);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+/* Title row variant — title + add button on the same line */
+.side-panel-slot__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 6px 14px;
+  flex-shrink: 0;
+}
+
+.side-panel-slot__title-text {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--shell-panel-title);
+  user-select: none;
+}
+
+.side-panel-slot__add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: none;
+  border: 1px solid var(--shell-border-strong);
+  border-radius: 3px;
+  color: var(--shell-text-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 80ms, color 80ms;
+  flex-shrink: 0;
+}
+
+.side-panel-slot__add-btn:hover {
+  background: var(--shell-accent);
+  border-color: var(--shell-accent);
+  color: var(--shell-on-accent);
+}
+
+.side-panel-slot__create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 14px 10px;
+  border-bottom: 1px solid var(--shell-border);
+  flex-shrink: 0;
+}
+
+.side-panel-slot__input {
+  width: 100%;
+  padding: 5px 8px;
+  background: var(--shell-bg-secondary);
+  border: 1px solid var(--shell-border-strong);
+  border-radius: 3px;
+  color: var(--shell-text);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+}
+
+.side-panel-slot__input:focus {
+  border-color: var(--shell-accent);
+}
+
+.side-panel-slot__colors {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.side-panel-slot__submit-btn {
+  width: 100%;
+  padding: 5px 8px;
+  background: var(--shell-accent);
+  border: none;
+  border-radius: 3px;
+  color: var(--shell-on-accent);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity 80ms;
+}
+
+.side-panel-slot__submit-btn:hover { opacity: 0.85; }
+
+.side-panel-slot__body {
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--shell-text-muted);
+  line-height: 1.6;
+}
+
+.side-panel-slot__list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.side-panel-slot__list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: transparent;
+  border: none;
+  color: var(--shell-text-muted);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 80ms, color 80ms;
+  border-radius: 0;
+}
+
+.side-panel-slot__list-item:hover {
+  background: rgba(128,128,128,0.08);
+  color: var(--shell-text);
+}
+
+.side-panel-slot__group-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.side-panel-slot__list-icon {
+  font-size: 13px;
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+
+/* ─── Shared overlay/menu visual language ────────────────────────────────────
+ * Used by the tab context menu (workspace.css markup) and group create forms. */
+
+.shell-context-menu {
+  position: fixed;
+  z-index: 9999;
+  background: var(--shell-overlay-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--shell-border-strong);
+  border-radius: 6px;
+  padding: 3px;
+  min-width: 180px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3), 0 24px 64px rgba(0,0,0,0.5);
+}
+
+.shell-context-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: var(--shell-text);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 80ms;
+}
+
+.shell-context-menu__item:hover {
+  background: var(--shell-accent);
+  color: var(--shell-on-accent);
+}
+
+.shell-context-menu__item--submenu {
+  position: relative;
+  justify-content: space-between;
+}
+
+.shell-context-menu__item--submenu::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  top: 0;
+  width: 8px;
+  height: 100%;
+}
+
+.shell-context-menu__arrow {
+  font-size: 14px;
+  opacity: 0.5;
+  margin-left: auto;
+}
+
+.shell-context-submenu {
+  display: none;
+  position: absolute;
+  left: calc(100% + 4px);
+  top: -3px;
+  min-width: 200px;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: var(--shell-overlay-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--shell-border-strong);
+  border-radius: 6px;
+  padding: 3px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3), 0 24px 64px rgba(0,0,0,0.5);
+  z-index: 10000;
+}
+
+.shell-context-menu__item--submenu:hover .shell-context-submenu,
+.shell-context-submenu:hover {
+  display: block;
+}
+
+.shell-context-menu--flip .shell-context-submenu {
+  left: auto;
+  right: calc(100% + 4px);
+}
+
+.shell-context-menu--flip .shell-context-menu__item--submenu::after {
+  right: auto;
+  left: -8px;
+}
+
+.shell-context-menu__item--muted {
+  color: var(--shell-text-muted) !important;
+  font-size: 11px !important;
+}
+
+.shell-context-menu__group-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shell-context-menu__group-item--active {
+  color: var(--shell-accent);
+}
+
+.shell-context-menu__check {
+  margin-left: auto;
+  font-size: 11px;
+}
+
+.shell-group-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.shell-group-dot--off {
+  background: var(--shell-border-strong) !important;
+}
+
+.shell-context-menu__create-form {
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shell-context-menu__input {
+  width: 100%;
+  padding: 5px 8px;
+  background: var(--shell-bg-secondary, rgba(0,0,0,0.2));
+  border: 1px solid var(--shell-border-strong);
+  border-radius: 3px;
+  color: var(--shell-text);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+}
+
+.shell-context-menu__input:focus {
+  border-color: var(--shell-accent);
+}
+
+.shell-context-menu__colors {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.shell-color-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 80ms, border-color 80ms;
+}
+
+.shell-color-swatch:hover { transform: scale(1.2); }
+
+.shell-color-swatch--selected {
+  border-color: var(--shell-text);
+  transform: scale(1.15);
+}
+
+.shell-context-menu__create-btn {
+  width: 100%;
+  padding: 5px 8px;
+  background: var(--shell-accent);
+  border: none;
+  border-radius: 3px;
+  color: var(--shell-on-accent);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity 80ms;
+}
+
+.shell-context-menu__create-btn:hover { opacity: 0.85; }
+
+.shell-context-menu__divider {
+  height: 1px;
+  background: var(--shell-border);
+  margin: 3px 0;
+}
